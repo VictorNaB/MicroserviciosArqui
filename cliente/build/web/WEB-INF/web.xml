@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app version="6.0" xmlns="https://jakarta.ee/xml/ns/jakartaee" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd">
+    <servlet>
+        <servlet-name>campaniaServlet</servlet-name>
+        <servlet-class>presentacion.campaniaServlet</servlet-class>
+    </servlet>
+    <servlet>
+        <servlet-name>usuarioServlet</servlet-name>
+        <servlet-class>presentacion.usuarioServlet</servlet-class>
+    </servlet>
+    <servlet>
+        <servlet-name>accesoServlet</servlet-name>
+        <servlet-class>presentacion.accesoServlet</servlet-class>
+    </servlet>
+    <servlet>
+        <servlet-name>donacionServlet</servlet-name>
+        <servlet-class>presentacion.donacionServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>campaniaServlet</servlet-name>
+        <url-pattern>/campaniaServlet</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>usuarioServlet</servlet-name>
+        <url-pattern>/usuarioServlet</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>accesoServlet</servlet-name>
+        <url-pattern>/accesoServlet</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>donacionServlet</servlet-name>
+        <url-pattern>/donacionServlet</url-pattern>
+    </servlet-mapping>
+</web-app>

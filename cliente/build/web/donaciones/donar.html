@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Donar a campaña</title>
+
+<style>
+    body {
+        font-family: Arial;
+        background: #f4f6f7;
+        padding: 40px;
+        display: flex;
+        justify-content: center;
+    }
+    .card {
+        background: white;
+        width: 550px;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    }
+    h2 {
+        text-align: center;
+        margin-bottom: 25px;
+    }
+    label {
+        font-weight: bold;
+        margin-top: 10px;
+        display: block;
+    }
+    input, select, textarea {
+        width: 100%;
+        padding: 10px;
+        margin-top: 6px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        font-size: 15px;
+    }
+    button {
+        width: 100%;
+        background: #7b2ff7;
+        border: none;
+        color: white;
+        padding: 12px;
+        font-size: 16px;
+        border-radius: 6px;
+        cursor: pointer;
+        margin-top: 20px;
+    }
+    button:hover {
+        background: #5b17d8;
+    }
+    .checkbox {
+        margin-top: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .back {
+        display: block;
+        text-align: center;
+        margin-top: 15px;
+        text-decoration: none;
+        color: #3498db;
+        font-weight: bold;
+    }
+</style>
+
+</head>
+<body>
+
+<div class="card">
+    <h2>Donar a “Nombre de campaña”</h2>
+
+    <form>
+        <label>Monto a donar (USD)</label>
+        <input type="number" min="1" step="0.01" required>
+
+        <label>Método de pago</label>
+        <select required>
+            <option value="">Seleccione</option>
+            <option value="tarjeta">Tarjeta de crédito / débito</option>
+            <option value="paypal">PayPal</option>
+            <option value="transferencia">Transferencia bancaria</option>
+            <option value="yape">Yape / Plin</option>
+        </select>
+
+        <label>Mensaje para la campaña (opcional)</label>
+        <textarea rows="3"></textarea>
+
+        <div class="checkbox">
+            <input type="checkbox" id="anonima">
+            <label for="anonima" style="margin-top:0">Realizar donación anónima</label>
+        </div>
+
+        <button type="submit">Confirmar donación</button>
+    </form>
+
+    <a href="#" class="back">Volver</a>
+</div>
+
+</body>
+</html>
