@@ -1,15 +1,15 @@
-<%@page contentType="text/html" pageEncoding="UTF-8"%>
-<%@ page import="java.util.List" %>
-<%@ page import="modelo.CompaniaDTO" %>
-
+<%@page import="java.util.List"%>
+<%@page import="modelo.CompaniaDTO"%>
+<%@page contentType="text/html;charset=UTF-8" language="java" %>
 <!DOCTYPE html>
 <html lang="es">
-    <head>
-        <meta charset="UTF-8">
-        <link rel="stylesheet"
-              href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-        <title>Campañas - Sueños Compartidos</title>
-        <style>
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <title>Todas las campañas - Sueños Compartidos</title>
+     <style>
             :root {
                 --bg-app: #f4f3ff;
                 --bg-shell: #f7f7fb;
@@ -556,21 +556,27 @@
                 <nav class="sidebar-menu">
                     <a href="<%= request.getContextPath() %>/campaniaServlet?accion=campaniasDeUsuario&idUsuario=${sessionScope.cod_usuario}"
                        class="active">
-                        <span class="icon">🏠</span>Inicio
+                        <span class="icon"></span>Inicio
                     </a>
 
                    <a href="<%= request.getContextPath() %>/campaniaServlet?accion=campaniasDeUsuario2&idUsuario=${sessionScope.cod_usuario}">
-                        <span class="icon">🏁</span>Campañas
+                        <span class="icon"></span>Campañas
                     </a>
 
-                    <a href="Donaciones.jsp"><span class="icon">💲</span>Donaciones</a>
-                    <a href="Configuracion.jsp"><span class="icon">⚙️</span>Configuración</a>
-                    <a href="Perfil.jsp"><span class="icon">👤</span>Perfil</a>
+                    <a href="Donaciones.jsp"><span class="icon"></span>Donaciones</a>
+                    <a href="perfil.jsp"><span class="icon"></span>Perfil</a>
+                     <a href="verificarClave.jsp">
+                        <i class=></i> Actualizar datos
+                    </a>
+
+                    <a href="cambiarClave.jsp">
+                        <i class=></i> Cambiar contraseña
+                    </a>
                 </nav>
 
 
                 <div class="sidebar-footer">
-                    <a href="login.jsp" class="btn-logout">🚪 Cerrar sesión</a>
+                    <a href="login.jsp" class="btn-logout">Cerrar sesión</a>
                 </div>
             </aside>
 
@@ -579,9 +585,6 @@
                 <header class="topbar">
                     <div class="topbar-title">Sueños Compartidos</div>
                     <div class="topbar-right">
-                        <div class="avatar">
-                            <img src="img/avatar_default.png" alt="Perfil">
-                        </div>
                     </div>
                 </header>
 

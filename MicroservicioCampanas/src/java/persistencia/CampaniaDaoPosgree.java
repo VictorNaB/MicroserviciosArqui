@@ -25,7 +25,7 @@ public class CampaniaDaoPosgree implements CampaniaDao {
 
     static final String DB_URL = "jdbc:postgresql://localhost:5432/Prueba2";
     private static final String DB_USER = "postgres";
-    private static final String DB_PASSWORD = "salchipapa123";
+    private static final String DB_PASSWORD = "2324";
 
     public CampaniaDaoPosgree() {
         try {

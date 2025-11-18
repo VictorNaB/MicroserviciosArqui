@@ -394,9 +394,7 @@
             <!-- ====== SIDEBAR PERFIL ====== -->
             <aside class="sidebar">
                 <div class="sidebar-profile">
-                    <div class="sidebar-profile-avatar">
-                        <img src="img/avatar_default.png" alt="Perfil">
-                    </div>
+                    
                     <div class="sidebar-profile-info">
                         <span class="sidebar-profile-name">
                             ${sessionScope.usuario.nombreUsuario()}
@@ -409,16 +407,15 @@
                 <nav class="sidebar-menu">
                     <a href="<%= request.getContextPath() %>/campaniaServlet?accion=campaniasDeUsuario&idUsuario=${sessionScope.cod_usuario}"
                        class="active">
-                        <span class="icon">🏠</span>Inicio
+                        <span class="icon"></span>Inicio
                     </a>
 
                    <a href="<%= request.getContextPath() %>/campaniaServlet?accion=campaniasDeUsuario2&idUsuario=${sessionScope.cod_usuario}">
-                        <span class="icon">🏁</span>Campañas
+                        <span class="icon"></span>Campañas
                     </a>
 
-                    <a href="Donaciones.jsp"><span class="icon">💲</span>Donaciones</a>
-                    <a href="Configuracion.jsp"><span class="icon">⚙️</span>Configuración</a>
-                    <a href="perfil.jsp"><span class="icon">👤</span>Perfil</a>
+                    <a href="Donaciones.jsp"><span class="icon"></span>Donaciones</a>
+                    <a href="perfil.jsp"><span class="icon"></span>Perfil</a>
                     <a href="verificarClave.jsp">
                         <i class="bi bi-pencil-square"></i> Actualizar datos
                     </a>
@@ -431,7 +428,7 @@
 
 
                 <div class="sidebar-footer">
-                    <a href="login.jsp" class="btn-logout">🚪 Cerrar sesión</a>
+                    <a href="login.jsp" class="btn-logout">Cerrar sesión</a>
                 </div>
             </aside>
 

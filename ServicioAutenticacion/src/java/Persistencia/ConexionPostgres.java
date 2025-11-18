@@ -7,7 +7,7 @@ import java.sql.SQLException;
 public class ConexionPostgres {
     private static final String URL = "jdbc:postgresql://localhost:5432/Prueba2";
     private static final String USER = "postgres";
-    private static final String PASSWORD = "salchipapa123";
+    private static final String PASSWORD = "2324";
     private static Connection conexion = null;
 
     public static Connection getConexion() throws SQLException {

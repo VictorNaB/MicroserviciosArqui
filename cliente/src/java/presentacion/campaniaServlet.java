@@ -112,6 +112,8 @@ public class campaniaServlet extends HttpServlet {
                 } catch (Exception e) {
                     System.out.println("ERROR Cliente -> Error consumiendo microservicio");
                     e.printStackTrace();
+                    
+                    
                     throw new ServletException("Error al consumir microservicio de campañas", e);
                 }
             }
@@ -426,50 +428,72 @@ public class campaniaServlet extends HttpServlet {
                 }
             }
 
-            case "verPorId" -> {
-                try     {
-                    int idCampania = Integer.parseInt(request.getParameter("idCampania"));
+            // ...existing code...
+case "verPorId" -> {
+    try {
+        int idCampania = Integer.parseInt(request.getParameter("idCampania"));
 
-                    // Construir endpoint del microservicio
-                    String endpoint = "http://localhost:9091/MicroservicioCampanas/CampaniaControl"
-                            + "?accion=verPorId&idCampania=" + idCampania;
+        // Construir endpoint del microservicio
+        String endpoint = "http://localhost:9091/MicroservicioCampanas/CampaniaControl"
+                + "?accion=verPorId&idCampania=" + idCampania;
 
-                    URL url = new URL(endpoint);
-                    HttpURLConnection con = (HttpURLConnection) url.openConnection();
-                    con.setRequestMethod("GET");
-                    con.setRequestProperty("Accept", "application/json");
+        System.out.println("DEBUG Cliente -> ENDPOINT verPorId: " + endpoint);
 
-                    // Leer JSON del microservicio
-                    BufferedReader br = new BufferedReader(
-                            new InputStreamReader(con.getInputStream(), "UTF-8")
-                    );
+        URL url = new URL(endpoint);
+        HttpURLConnection con = (HttpURLConnection) url.openConnection();
+        con.setRequestMethod("GET");
+        con.setRequestProperty("Accept", "application/json");
+        con.setConnectTimeout(5000);
+        con.setReadTimeout(5000);
 
-                    StringBuilder jsonBuilder = new StringBuilder();
-                    String line;
-                    while ((line = br.readLine()) != null) {
-                        jsonBuilder.append(line);
-                    }
-                    br.close();
-                    con.disconnect();
+        int status = con.getResponseCode();
+        System.out.println("DEBUG Cliente -> verPorId HTTP code: " + status);
 
-                    // Gson compatible con yyyy-MM-dd
-                    Gson gson = new GsonBuilder()
-                            .setDateFormat("yyyy-MM-dd")
-                            .create();
-
-                    // Convertir JSON a DTO
-                    CompaniaDTO campania = gson.fromJson(jsonBuilder.toString(), CompaniaDTO.class);
-
-                    // Pasarlo al JSP
-                    request.setAttribute("campania", campania);
-                    request.getRequestDispatcher("/VerCampania.jsp").forward(request, response);
-
-                } catch (Exception e) {
-                    e.printStackTrace();
-                    response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
-                            "Error obteniendo la campaña por ID");
-                }
+        BufferedReader br;
+        if (status == 200) {
+            br = new BufferedReader(new InputStreamReader(con.getInputStream(), "UTF-8"));
+        } else {
+            // leer error stream si existe para depurar
+            if (con.getErrorStream() != null) {
+                br = new BufferedReader(new InputStreamReader(con.getErrorStream(), "UTF-8"));
+            } else {
+                br = new BufferedReader(new InputStreamReader(con.getInputStream(), "UTF-8"));
             }
+        }
+
+        StringBuilder jsonBuilder = new StringBuilder();
+        String line;
+        while ((line = br.readLine()) != null) {
+            jsonBuilder.append(line);
+        }
+        br.close();
+        con.disconnect();
+
+        if (status != 200) {
+            System.out.println("DEBUG Cliente -> verPorId body: " + jsonBuilder.toString());
+            response.sendError(status, "Microservicio respondió " + status);
+            return;
+        }
+
+        // Gson compatible con yyyy-MM-dd
+        Gson gson = new GsonBuilder()
+                .setDateFormat("yyyy-MM-dd")
+                .create();
+
+        // Convertir JSON a DTO
+        CompaniaDTO campania = gson.fromJson(jsonBuilder.toString(), CompaniaDTO.class);
+
+        // Pasarlo al JSP
+        request.setAttribute("campania", campania);
+        request.getRequestDispatcher("/VerCampania.jsp").forward(request, response);
+
+    } catch (Exception e) {
+        e.printStackTrace();
+        response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
+                "Error obteniendo la campaña por ID");
+    }
+}
+// ...existing code...
 
             default -> // Si no coincide con ninguna
                 System.out.println("Acción no reconocida o vacía");
