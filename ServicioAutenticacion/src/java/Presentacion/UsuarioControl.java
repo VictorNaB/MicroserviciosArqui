@@ -5,21 +5,20 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;
 import Modelo.Usuario;
 import Modelo.Acceso;
-import Modelo.AccesoDTO;
 import Modelo.RegistroUsuarioRequest;
 import Modelo.UsuarioDTO;
 
 import Persistencia.AccesoDaoPosgree;
-import Servicio.AccesoService;
 import Servicio.AuthService;
 import Servicio.UsuarioService;
 import com.google.gson.Gson;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import java.io.BufferedReader;
 
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
@@ -39,7 +38,6 @@ public class UsuarioControl extends HttpServlet {
 
         request.setCharacterEncoding("UTF-8");
         String accion = request.getParameter("accion");
-        System.out.println("ACCION RECIBIDA = " + accion);
 
         if ("registrar".equals(accion)) {
 
@@ -83,130 +81,202 @@ public class UsuarioControl extends HttpServlet {
 
         } else if ("verificarClaveActualizar".equals(accion)) {
 
-            try {
-                // ====== 1. Leer JSON del body ======
-                BufferedReader br = request.getReader();
-                StringBuilder sb = new StringBuilder();
-                String line;
-
-                while ((line = br.readLine()) != null) {
-                    sb.append(line);
-                }
-                String json = sb.toString();
-                JsonObject obj = JsonParser.parseString(json).getAsJsonObject();
-
-                String correo = obj.get("correo").getAsString();
-                String clave = obj.get("clave").getAsString();
-
-                System.out.println("correo :" + correo + " clave : " + clave);
-
-                AccesoService ac = new AccesoService();
-                AccesoDTO acceso = ac.obtenerPorCorreo(new AccesoDTO(0, correo, null));
-
-                if (!Seguridad.HashUtil.verificar(clave, acceso.contrasenia())) {
-                    response.sendRedirect("verificarClave.jsp?error="
-                            + URLEncoder.encode("La contraseña es incorrecta.", StandardCharsets.UTF_8));
-                    return;
-                }
-
-                response.getWriter().write("{\"status\":\"correcto\",\"msg\":\"si es la clave\"}");
-
-            } catch (Exception e) {
-                e.printStackTrace();
-                response.setContentType("application/json");
-                response.setCharacterEncoding("UTF-8");
-                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-                response.getWriter().write("{\"status\":\"error\",\"msg\":\"Error al procesar JSON\"}");
+            HttpSession session = request.getSession(false);
+            if (session == null || session.getAttribute("acceso") == null) {
+                response.sendRedirect("login.jsp");
+                return;
             }
+
+            Acceso acceso = (Acceso) session.getAttribute("acceso");
+            String claveIngresada = request.getParameter("clave");
+
+            if (!Seguridad.HashUtil.verificar(claveIngresada, acceso.getContrasenia())) {
+                response.sendRedirect("verificarClave.jsp?error="
+                        + URLEncoder.encode("La contraseña es incorrecta.", StandardCharsets.UTF_8));
+                return;
+            }
+
+            response.sendRedirect("actualizarDatos.jsp");
+            return;
         } else if ("actualizar".equals(accion)) {
+
+            HttpSession session = request.getSession(false);
+            if (session == null || session.getAttribute("usuario") == null) {
+                response.sendRedirect("login.jsp");
+                return;
+            }
+
+            Usuario u = (Usuario) session.getAttribute("usuario");
+
+            u.setDocumentoUsuario(request.getParameter("documento"));
+            u.setNombreUsuario(request.getParameter("nombre"));
+            u.setApellidosUsuario(request.getParameter("apellidos"));
+            u.setTelefono(request.getParameter("telefono"));
+
+            String nuevoCorreo = request.getParameter("correo");
+
+            boolean ok = usuarioService.actualizarUsuario(u, nuevoCorreo);
+
+            if (!ok) {
+                request.setAttribute("error", "No se pudo actualizar (correo en uso).");
+                request.getRequestDispatcher("actualizarDatos.jsp").forward(request, response);
+                return;
+            }
+
+            UsuarioDTO actualizado = usuarioService.obtenerPorCorreo(nuevoCorreo);
+            Acceso nuevoAcceso = accesoDAO.obtenerAccesoPorCorreo(nuevoCorreo);
+            session.setAttribute("usuario", actualizado);
+            session.setAttribute("acceso", nuevoAcceso);
+
+            response.sendRedirect("actualizarDatos.jsp?msg="
+                    + URLEncoder.encode("Datos actualizados correctamente.", StandardCharsets.UTF_8));
+            return;
+        } else if ("cambiarClave".equals(accion)) {
+
+            HttpSession session = request.getSession(false);
+            if (session == null || session.getAttribute("acceso") == null) {
+                response.sendRedirect("login.jsp");
+                return;
+            }
+
+            Acceso acceso = (Acceso) session.getAttribute("acceso");
+            Usuario usuario = (Usuario) session.getAttribute("usuario");
+
+            String claveActual = request.getParameter("claveActual");
+            String nuevaClave = request.getParameter("nuevaClave");
+
+            if (!Seguridad.HashUtil.verificar(claveActual, acceso.getContrasenia())) {
+                request.setAttribute("error", "La contraseña actual no coincide.");
+                request.getRequestDispatcher("cambiarClave.jsp").forward(request, response);
+                return;
+            }
+
+            boolean ok = authService.cambiarClave(acceso.getCorreo(), nuevaClave);
+
+            if (!ok) {
+                request.setAttribute("error", "Error al actualizar contraseña.");
+                request.getRequestDispatcher("cambiarClave.jsp").forward(request, response);
+                return;
+            }
+
+            session.setAttribute("acceso", accesoDAO.obtenerAccesoPorCorreo(acceso.getCorreo()));
+
+            int rol = usuario.getIdRol();
+            String panelURL;
+
+            switch (rol) {
+                case 1:
+                    panelURL = "panelAdmin.jsp";
+                    break;
+                case 2:
+                    panelURL = "panelGerente.jsp";
+                    break;
+                case 3:
+                    panelURL = "panelAdulto.jsp";
+                    break;
+                case 4:
+                    panelURL = "panelDonador.jsp";
+                    break;
+                case 5:
+                    panelURL = "panelVerificador.jsp";
+                    break;
+                case 6:
+                    panelURL = "panelConsultor.jsp";
+                    break;
+                default:
+                    panelURL = "login.jsp";
+                    break;
+            }
+
+            response.sendRedirect(panelURL + "?msg="
+                    + URLEncoder.encode("Contraseña actualizada correctamente.", StandardCharsets.UTF_8));
+            return;
+        } else if ("recuperarClave".equals(accion)) {
+
             try {
-                // ====== 1. Leer JSON del body ======
-                BufferedReader br = request.getReader();
+                // ---- Leer JSON ----
+                BufferedReader reader = request.getReader();
                 StringBuilder sb = new StringBuilder();
                 String line;
 
-                while ((line = br.readLine()) != null) {
+                while ((line = reader.readLine()) != null) {
                     sb.append(line);
                 }
 
-                String json = sb.toString(); // AQUÍ está el JSON
+                String jsonRecibido = sb.toString();
 
+                // Convertir JSON simple a String normal
                 Gson gson = new Gson();
-                UsuarioDTO data = gson.fromJson(json, UsuarioDTO.class);
+                String correo = gson.fromJson(jsonRecibido, String.class);
 
-                boolean ok = usuarioService.actualizarUsuario(data);
-
-                if (!ok) {
-                    request.setAttribute("error", "No se pudo actualizar (correo en uso).");
-                    request.getRequestDispatcher("actualizarDatos.jsp").forward(request, response);
+                UsuarioDTO u = usuarioService.obtenerPorCorreo(correo);
+                if (u == null) {
+                    response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Usuario no encontrado");
                     return;
                 }
-                
-                response.getWriter().write("Usuario actualizado correctamente");
 
-            } catch (Exception e) {
-                e.printStackTrace();
-                response.setContentType("application/json");
-                response.setCharacterEncoding("UTF-8");
-                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-                response.getWriter().write("{\"status\":\"error\",\"msg\":\"Error al procesar JSON\"}");
-            }
+                String temp = UUID.randomUUID().toString().substring(0, 8);
 
-            
-        } else if ("cambiarClave".equals(accion)) {
-            System.out.println("ACCION RECIBIDA = " + accion);
-            try {
-                // ========== 1. LEER JSON DEL CLIENTE ==========
-                BufferedReader br = request.getReader();
-                StringBuilder sb = new StringBuilder();
+                boolean ok = authService.recuperarClave(correo, temp);
+
+                if (!ok) {
+                    response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Error al actualizar la clave");
+                    return;
+                }
+
+                String jsonCorreo = "{"
+                        + "\"destinatario\":\"" + correo + "\","
+                        + "\"asunto\":\"Recuperación de clave\","
+                        + "\"mensaje\":\"Su clave temporal es: " + temp + "\""
+                        + "}";
+
+                URL url = new URL("http://localhost:9091/NoficacionesServicio/CorreoServlet");
+                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+
+                conn.setDoOutput(true);
+                conn.setRequestMethod("POST");
+                conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
+
+                try (OutputStream os = conn.getOutputStream()) {
+                    os.write(jsonCorreo.getBytes(StandardCharsets.UTF_8));
+                }
+                 // 🔥 Leer código HTTP del microservicio
+                int statusCorreo = conn.getResponseCode();
+                System.out.println("STATUS CORREO = " + statusCorreo);
+
+// 🔥 Leer respuesta del microservicio (si la tiene)
+                BufferedReader br;
+                if (statusCorreo >= 200 && statusCorreo < 300) {
+                    br = new BufferedReader(new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8));
+                } else {
+                    br = new BufferedReader(new InputStreamReader(conn.getErrorStream(), StandardCharsets.UTF_8));
+                }
+
+                StringBuilder respuestaCorreo = new StringBuilder();
                 String linea;
+
                 while ((linea = br.readLine()) != null) {
-                    sb.append(linea);
+                    respuestaCorreo.append(linea);
                 }
 
-                String json = sb.toString();
-                System.out.println("JSON RECIBIDO cambiarClave = " + json);
+                System.out.println("RESPUESTA CORREO = " + respuestaCorreo.toString());
 
-                JsonObject obj = JsonParser.parseString(json).getAsJsonObject();
-
-                String correo = obj.get("correo").getAsString();
-                String claveActual = obj.get("claveActual").getAsString();
-                String nuevaClave = obj.get("nuevaClave").getAsString();
-
-                // ========== 2. OBTENER ACCESO ==========
-                Acceso acceso = accesoDAO.obtenerAccesoPorCorreo(correo);
-                System.out.println("acceso: " + acceso.getContrasenia() + "correo" + acceso.getCorreo());
-                if (acceso == null) {
-                    response.setStatus(404);
-                    response.getWriter().write("Usuario no encontrado");
+// Si falla, regreso error al cliente
+                if (statusCorreo != 200) {
+                    response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
+                            "Error al enviar correo: " + respuestaCorreo);
                     return;
                 }
 
-                // ========== 3. VERIFICAR CONTRASEÑA ACTUAL ==========
-                boolean coincide = Seguridad.HashUtil.verificar(claveActual, acceso.getContrasenia());
-                if (!coincide) {
-                    response.setStatus(400);
-                    response.getWriter().write("Clave actual incorrecta");
-                    return;
-                }
+                // ---- Respuesta correcta ---
+                response.setStatus(HttpServletResponse.SC_OK);
+                response.setContentType("application/json");
+                response.getWriter().write("{\"mensaje\":\"Clave temporal enviada\"}");
+                return;
 
-                // ========== 4. ACTUALIZAR CONTRASEÑA ==========
-                boolean ok = accesoDAO.actualizarContraseniaPorCorreo(correo, nuevaClave);
-
-                if (!ok) {
-                    response.setStatus(500);
-                    response.getWriter().write("Error al actualizar contraseña");
-                    return;
-                }
-
-                // ========== 5. RESPUESTA EXITOSA ==========
-                response.setStatus(200);
-                response.getWriter().write("Contraseña actualizada correctamente");
-
-            } catch (Exception e) {
-                e.printStackTrace();
-                response.setStatus(500);
-                response.getWriter().write("Error de servidor");
+            } catch (Exception ex) {
+                ex.printStackTrace();
+                response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Error interno");
             }
         } else if ("logout".equals(accion)) {
 

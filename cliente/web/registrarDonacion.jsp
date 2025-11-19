@@ -233,7 +233,7 @@
                             </div>
 
                             <button type="submit" class="btn-primary">Registrar donación</button>
-                             <a href="<%= request.getContextPath() %>/campaniaServlet?accion=listar2" class="btn-secondary">Cancelar</a>
+                            <a href="#" class="btn-secondary">Cancelar</a>
 
                         </form>
 

@@ -1,15 +1,16 @@
-<%@page import="java.util.List"%>
-<%@page import="modelo.CompaniaDTO"%>
-<%@page contentType="text/html;charset=UTF-8" language="java" %>
+
+<%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@ page import="java.util.List" %>
+<%@ page import="modelo.CompaniaDTO" %>
+
 <!DOCTYPE html>
 <html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <link rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
-    <title>Todas las campañas - Sueños Compartidos</title>
-     <style>
+    <head>
+        <meta charset="UTF-8">
+        <link rel="stylesheet"
+              href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+        <title>Campañas - Sueños Compartidos</title>
+        <style>
             :root {
                 --bg-app: #f4f3ff;
                 --bg-shell: #f7f7fb;
@@ -565,6 +566,7 @@
 
                     <a href="Donaciones.jsp"><span class="icon"></span>Donaciones</a>
                     <a href="perfil.jsp"><span class="icon"></span>Perfil</a>
+                    
                      <a href="verificarClave.jsp">
                         <i class=></i> Actualizar datos
                     </a>
@@ -572,6 +574,7 @@
                     <a href="cambiarClave.jsp">
                         <i class=></i> Cambiar contraseña
                     </a>
+
                 </nav>
 
 
@@ -585,6 +588,9 @@
                 <header class="topbar">
                     <div class="topbar-title">Sueños Compartidos</div>
                     <div class="topbar-right">
+                        <div class="avatar">
+                            <img src="img/avatar_default.png" alt="Perfil">
+                        </div>
                     </div>
                 </header>
 

@@ -4,8 +4,16 @@
         <servlet-name>NotificacionServlet</servlet-name>
         <servlet-class>Presentacion.NotificacionServlet</servlet-class>
     </servlet>
+    <servlet>
+        <servlet-name>CorreoServlet</servlet-name>
+        <servlet-class>Presentacion.CorreoServlet</servlet-class>
+    </servlet>
     <servlet-mapping>
         <servlet-name>NotificacionServlet</servlet-name>
         <url-pattern>/Notificacion</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>CorreoServlet</servlet-name>
+        <url-pattern>/CorreoServlet</url-pattern>
     </servlet-mapping>
 </web-app>

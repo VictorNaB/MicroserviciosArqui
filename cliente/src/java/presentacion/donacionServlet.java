@@ -15,6 +15,10 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.util.Locale;
 import modelo.DonacionDTO;
 
 public class donacionServlet extends HttpServlet {
@@ -22,9 +26,9 @@ public class donacionServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        
+
         String accion = request.getParameter("accion");
-        if(accion.equals("registrar")) {
+        if (accion.equals("registrar")) {
             String idCampaña = request.getParameter("idCampania");
             System.out.println(idCampaña);
         }
@@ -121,7 +125,7 @@ public class donacionServlet extends HttpServlet {
             response.sendRedirect(request.getContextPath() + "/campaniaServlet?accion=listar2&msg=" +
                     URLEncoder.encode("Error consumiendo microservicio.", StandardCharsets.UTF_8));
         }
-*/
+         */
     }
 
     @Override
@@ -131,22 +135,48 @@ public class donacionServlet extends HttpServlet {
         String accion = request.getParameter("accion");
         if ("donar".equals(accion)) {
             // ojo: validar params y usar try/catch por seguridad
-                modelo.CompaniaDTO compania = new modelo.CompaniaDTO(
-                        Integer.valueOf(request.getParameter("idcompania")),
-                        Integer.parseInt(request.getParameter("idUsuario")),
-                        null,
-                        request.getParameter("titulo"),
-                        null,
-                        Integer.parseInt(request.getParameter("monto")),
-                        request.getParameter("imagen")
-                );
+            modelo.CompaniaDTO compania = new modelo.CompaniaDTO(
+                    Integer.valueOf(request.getParameter("idcompania")),
+                    Integer.parseInt(request.getParameter("idUsuario")),
+                    null,
+                    request.getParameter("titulo"),
+                    request.getParameter("descripcion"),
+                    Integer.parseInt(request.getParameter("monto")),
+                    request.getParameter("imagen")
+            );
 
-                request.setAttribute("campania", compania);
-                request.getRequestDispatcher("registrarDonacion.jsp").forward(request, response);
+            request.setAttribute("campania", compania);
+            request.getRequestDispatcher("registrarDonacion.jsp").forward(request, response);
+
+        } else if ("verDetalleCampana".equals(accion)) {
+            // ojo: validar params y usar try/catch por seguridad
+            String fechaStr = request.getParameter("fechaPublicacion");
+
+            SimpleDateFormat sdf = new SimpleDateFormat("EEE MMM dd HH:mm:ss z yyyy", Locale.ENGLISH);
+            Date fechaPublicacion;
+            try {
+                fechaPublicacion = sdf.parse(fechaStr);
             
+            modelo.CompaniaDTO compania = new modelo.CompaniaDTO(
+                    Integer.valueOf(request.getParameter("idcompania")),
+                    Integer.parseInt(request.getParameter("idUsuario")),
+                    fechaPublicacion,
+                    request.getParameter("titulo"),
+                    request.getParameter("descripcion"),
+                    Integer.parseInt(request.getParameter("monto")),
+                    request.getParameter("imagen")
+            );
+
+            request.setAttribute("campania", compania);
+            request.getRequestDispatcher("VerCampania.jsp").forward(request, response);
+            
+            } catch (ParseException ex) {
+                System.getLogger(donacionServlet.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+            }
+
         } else {
-            response.sendRedirect(request.getContextPath() + "/campaniaServlet?accion=listar2&msg=" +
-                    URLEncoder.encode("Error consumiendo microservicio.", StandardCharsets.UTF_8));
+            response.sendRedirect(request.getContextPath() + "/campaniaServlet?accion=listar2&msg="
+                    + URLEncoder.encode("Error consumiendo microservicio.", StandardCharsets.UTF_8));
         }
     }
 }

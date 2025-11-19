@@ -31,9 +31,8 @@ public class UsuarioService {
         return usuarioDAO.actualizarClave(correo, nuevaClave);
     }
 
-    public boolean actualizarUsuario(UsuarioDTO usuarioDTO) {
-        
-        return usuarioDAO.actualizarSoloDatosUsuario(convertirDtoAModelo(usuarioDTO));
+    public boolean actualizarUsuario(Usuario usuario, String nuevoCorreo) {
+        return usuarioDAO.actualizarUsuario(usuario, nuevoCorreo);
     }
 
     public java.util.List<Usuario> listarUsuarios() {

@@ -35,9 +35,9 @@ public class AuthService {
         boolean ok = accesoDAO.actualizarContraseniaPorCorreo(correo, nuevaClave);
         if (!ok) return false;
 
-        String asunto = "Recuperación de contraseña - Sueños Compartidos";
+        
 
-        return emailService.enviarCorreoHtml(correo, asunto, nuevaClave);
+        return ok;
     }
 }
 

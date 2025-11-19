@@ -394,7 +394,9 @@
             <!-- ====== SIDEBAR PERFIL ====== -->
             <aside class="sidebar">
                 <div class="sidebar-profile">
-                    
+                    <div class="sidebar-profile-avatar">
+                        <img src="img/avatar_default.png" alt="Perfil">
+                    </div>
                     <div class="sidebar-profile-info">
                         <span class="sidebar-profile-name">
                             ${sessionScope.usuario.nombreUsuario()}
@@ -411,17 +413,17 @@
                     </a>
 
                    <a href="<%= request.getContextPath() %>/campaniaServlet?accion=campaniasDeUsuario2&idUsuario=${sessionScope.cod_usuario}">
-                        <span class="icon"></span>Campañas
+                        <span class="icon"</span>Campañas
                     </a>
 
                     <a href="Donaciones.jsp"><span class="icon"></span>Donaciones</a>
                     <a href="perfil.jsp"><span class="icon"></span>Perfil</a>
                     <a href="verificarClave.jsp">
-                        <i class="bi bi-pencil-square"></i> Actualizar datos
+                        <i class=></i> Actualizar datos
                     </a>
 
                     <a href="cambiarClave.jsp">
-                        <i class="bi bi-key"></i> Cambiar contraseña
+                        <i class=></i> Cambiar contraseña
                     </a>
 
                 </nav>
